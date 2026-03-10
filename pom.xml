@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <artifactId>hsmdp-frontend-demo</artifactId>
+        <groupId>com.halosee.hsmdp.${project.location}</groupId>
+        <version>${project.self.version}</version>
+    </parent>
+
+    <name>fvue</name>
+    <packaging>war</packaging>
+    <groupId>com.halosee.hsmdp.${project.location}</groupId>
+    <artifactId>fvue</artifactId>
+    <description>fvue模板示例工程</description>
+    <properties>
+        <sonar.projectName>fvue</sonar.projectName>
+    </properties>
+
+    <!-- 解决maven默认会打包两次的问题。不需要进行jar包编译操作 begin -->
+    <profiles>
+        <profile>
+            <id>development-mode</id>
+            <activation>
+                <activeByDefault>false</activeByDefault>
+            </activation>
+        </profile>
+    </profiles>
+    <!-- 解决maven默认会打包两次的问题。不需要进行jar包编译操作 end -->
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+                <version>3.2.0</version>
+                <configuration>
+                    <webappDirectory>target/fvue</webappDirectory>
+                    <warSourceDirectory>dist</warSourceDirectory>
+                    <failOnMissingWebXml>false</failOnMissingWebXml>
+                    <warName>fvue</warName>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-clean-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>com.github.eirslett</groupId>
+                <artifactId>frontend-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

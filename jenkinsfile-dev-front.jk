@@ -1,0 +1,142 @@
+def modules = [
+        "demovue"        : "demovue",
+]
+
+
+def parallelStagesMap = modules.collectEntries { key, value ->
+    ["build && push  ${key}": generateStage(key, value)]
+}
+
+def generateStage(key, value) {
+    return {
+        stage('build image ' + key) {
+            container('maven') {
+                    echo 'build  ${key}  ${value}  '+key+'  '+value
+                    withCredentials([usernamePassword(passwordVariable: 'DOCKER_PASSWORD', usernameVariable: 'DOCKER_USERNAME', credentialsId: "$DOCKER_CREDENTIAL_ID",)]) {
+                        sh 'echo "$DOCKER_PASSWORD" | docker login $REGISTRY -u "$DOCKER_USERNAME" --password-stdin'
+                       sh 'docker pull maven.xxgs.crrcgc.cc:5000/halosee/jre8'
+                    }
+                sh 'docker build --no-cache  -t $REGISTRY/$DOCKER_REPO_NAMESPACE/' + key + ':$TAG_VERSION `pwd`/' + value + '/'
+                withCredentials([usernamePassword(passwordVariable: 'DOCKER_PASSWORD', usernameVariable: 'DOCKER_USERNAME', credentialsId: "$DOCKER_CREDENTIAL_ID",)]) {
+                    sh 'echo "$DOCKER_PASSWORD" | docker login $REGISTRY -u "$DOCKER_USERNAME" --password-stdin'
+                    sh 'docker push  $REGISTRY/$DOCKER_REPO_NAMESPACE/' + key + ':$TAG_VERSION'
+                    sh 'docker tag  $REGISTRY/$DOCKER_REPO_NAMESPACE/' + key + ':$TAG_VERSION $REGISTRY/$DOCKER_REPO_NAMESPACE/' + key + ':latest '
+                    sh 'docker push  $REGISTRY/$DOCKER_REPO_NAMESPACE/' + key + ':latest '
+                }
+            }
+        }
+    }
+}
+
+def parallelDeploy = modules.collectEntries { key, value ->
+    ["deploy  ${key}": generateDeploy(key, value)]
+}
+
+def generateDeploy(key, value) {
+    return {
+        stage('deploy ' + key) {
+            container('maven') {
+                echo 'deploy  ${key}  ${value}  ' + key + '  ' + value
+                withCredentials([usernamePassword(passwordVariable: 'DOCKER_PASSWORD', usernameVariable: 'DOCKER_USERNAME', credentialsId: "$DOCKER_CREDENTIAL_ID",)]) {
+                    sh 'echo "$DOCKER_PASSWORD" | docker login $REGISTRY -u "$DOCKER_USERNAME" --password-stdin'
+                    sh 'docker pull maven.xxgs.crrcgc.cc:5000/halosee/jre8'
+                }
+                kubernetesDeploy(configs: 'tools/deploy/' + key + '/*.yaml', enableConfigSubstitution: true, kubeconfigId: "$KUBECONFIG_CREDENTIAL_ID", secretNamespace: 'public-tools', dockerCredentials: [[url: 'http://maven.xxgs.crrcgc.cc:5000/', credentialsId: 'docker-account']])
+            }
+        }
+    }
+}
+
+pipeline {
+    agent {
+        node {
+            label 'maven'
+        }
+    }
+
+    parameters {
+        string(name: 'TAG_VERSION', defaultValue: 'latest', description: '')
+//        choice(name: 'MODULES', choices: ['前端', '后端','全部'], description: '')
+    }
+
+    environment {
+       DOCKER_CREDENTIAL_ID = 'docker-account'
+       GITHUB_CREDENTIAL_ID = 'gitlab-account'
+               KUBECONFIG_CREDENTIAL_ID = 'kubeconfig'
+               // SONAR_CREDENTIAL_ID = 'sonarqube-token'
+               REGISTRY = 'maven.xxgs.crrcgc.cc:5000'
+               DOCKER_REPO_NAMESPACE = 'hsmdp'
+               MODULES = "demovue"
+               NACOS_SVC = "nacos-cs.public-tools:8848"
+               NACOS_NAMESPACE = "public"
+               REDIS_SVC = "redis.public-tools:6379"
+               DEPLOY_NAMESPACE = "lcdp-model"
+               DEPLOY_STRATEGY_TYPE = "Recreate"
+    }
+
+    stages {
+        stage('checkout scm') {
+            steps {
+                echo 'checkout(scm)'
+                checkout(scm)
+            }
+        }
+
+
+        stage('maven build') {
+            steps {
+                container('maven') {
+                    sh "cat /etc/resolv.conf"
+                    echo 'maven build MODULES is ${MODULES}'
+                    sh 'echo "nameserver 114.114.114.114" >> /etc/resolv.conf'
+                    sh 'echo "nameserver 180.76.76.76" >> /etc/resolv.conf'
+                    sh 'mvn -gs `pwd`/tools/maven/jenkins-settings.xml clean package  -pl ${MODULES}  -am      -Dmaven.test.skip=true -DskipDocker'
+                }
+            }
+        }
+
+//        stage('sonarqube analysis') {
+//            steps {
+//                container('maven') {
+//                    sh "cat /etc/resolv.conf"
+//                    withCredentials([string(credentialsId: "$SONAR_CREDENTIAL_ID", variable: 'SONAR_TOKEN')]) {
+//                        withSonarQubeEnv('sonar') {
+//                            sh 'echo "nameserver 114.114.114.114" >> /etc/resolv.conf'
+//                            sh 'echo "nameserver 180.76.76.76" >> /etc/resolv.conf'
+//                            sh "mvn sonar:sonar   -gs `pwd`/tools/maven/jenkins-settings.xml  -pl ${MODULES}  -am     -Dsonar.host.url=http://192.168.1.107:32764 -Dsonar.login=$SONAR_TOKEN -Dsonar.basePlugin=javascript"
+//                        }
+//                    }
+//                    timeout(time: 1, unit: 'HOURS') {
+//                        waitForQualityGate abortPipeline: true
+//                    }
+//                }
+//            }
+//        }
+
+        stage('parallel build modules images') {
+            steps {
+                script {
+                    parallel parallelStagesMap
+                }
+            }
+        }
+
+
+        stage('deploy to dev') {
+            steps {
+//                input(id: 'deploy-to-dev', message: 'deploy to dev?')
+                script {
+                    parallel parallelDeploy
+                }
+                echo "deloyed!!!"
+            }
+        }
+
+        stage('deploy to  pro') {
+            steps {
+//                input(id: 'deploy-to-dev', message: 'deploy to dev?')
+                echo "deloyed!!!"
+            }
+        }
+    }
+}

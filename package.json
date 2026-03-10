@@ -1,0 +1,122 @@
+{
+  "name": "halosee-ui-fvue",
+  "version": "0.1.0",
+  "main": "lib/halosee-ui-fvue.common.js",
+  "license": "MIT",
+  "description": "[简体中文](./README_zh-CN.md) | English",
+  "directories": {
+    "lib": "lib"
+  },
+  "keywords": [
+    "halosee-ui-fvue"
+  ],
+  "author": "halosee",
+  "files": [
+    "lib/*",
+    "src/*",
+    "public/*",
+    "*.json",
+    "*.js",
+    "*.js.map"
+  ],
+  "scripts": {
+    "serve": "vue-cli-service serve",
+    "build": "vue-cli-service build",
+    "lint": "vue-cli-service lint",
+    "test:unit": "vue-cli-service test:unit",
+    "lib": "vue-cli-service build --target lib --dest lib ./src/index.js",
+    "dll": "webpack -p --progress --config ./webpack.dll.conf.js",
+    "report": "vue-cli-service build --report"
+  },
+  "resolutions": {
+    "**/js-message": "1.0.7",
+    "js-message": "1.0.7",
+    "js-beautify": "1.14.7",
+    "@types/minimatch": "5.1.2",
+    "node-ipc": "9.2.1"
+  },
+  "dependencies": {
+    "@handsontable/vue": "^4.1.1",
+    "@riophae/vue-treeselect": "^0.3.0",
+    "axios": "0.18.0",
+    "babel-polyfill": "^6.26.0",
+    "echarts": "4.2.1",
+    "echarts-stat": "^1.1.1",
+    "element-ui": "2.13.0",
+    "file-saver": "^2.0.2",
+    "halosee-ui-fvue": "0.6.0",
+    "handsontable": "^7.4.2",
+    "js-base64": "2.5.1",
+    "moment": "2.24.0",
+    "node-ipc": "^11.1.0",
+    "sass": "^1.50.0",
+    "nprogress": "0.2.0",
+    "qrcode": "^1.4.4",
+    "rimraf": "^3.0.2",
+    "v-runtime-template": "1.5.2",
+    "v-viewer": "^1.5.1",
+    "vee-validate": "2.1.7",
+    "video.js": "^7.7.5",
+    "vue": "2.6.11",
+    "vue-amap": "^0.5.10",
+    "vue-area-linkage": "5.1.0",
+    "vue-i18n": "^8.14.0",
+    "vue-pdf": "4.0.6",
+    "vue-qr": "^2.3.0",
+    "vue-quill-editor": "3.0.6",
+    "vue-router": "3.0.1",
+    "vuedraggable": "^2.23.2",
+    "vuex": "3.0.1",
+    "xlsx": "^0.16.6"
+  },
+  "devDependencies": {
+    "@vue/cli-plugin-babel": "3.2.0",
+    "@vue/cli-plugin-eslint": "3.2.0",
+    "@vue/cli-plugin-unit-mocha": "3.2.0",
+    "@vue/cli-service": "3.2.0",
+    "@vue/eslint-config-prettier": "4.0.1",
+    "@vue/test-utils": "1.0.0-beta.20",
+    "add-asset-html-webpack-plugin": "3.1.3",
+    "babel-eslint": "10.0.1",
+    "chai": "4.1.2",
+    "clean-webpack-plugin": "1.0.1",
+    "compression-webpack-plugin": "^4.0.0",
+    "element-theme-chalk": "2.4.11",
+    "eslint": "5.8.0",
+    "eslint-plugin-vue": "5.0.0",
+    "jquery": "2.2.4",
+    "sass-loader": "^10.2.0",
+    "stylus": "0.54.5",
+    "stylus-loader": "3.0.2",
+    "vue-template-compiler": "2.6.11",
+    "vue-ueditor-wrap": "2.4.1",
+    "webpack-cli": "3.2.3"
+  },
+  "eslintConfig": {
+    "root": true,
+    "env": {
+      "node": true
+    },
+    "extends": [
+      "plugin:vue/essential",
+      "@vue/prettier"
+    ],
+    "rules": {
+      "indent_style": "tab",
+      "indent_size": "tab"
+    },
+    "parserOptions": {
+      "parser": "babel-eslint"
+    }
+  },
+  "postcss": {
+    "plugins": {
+      "autoprefixer": {}
+    }
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not ie <= 8"
+  ]
+}
